@@ -19,8 +19,10 @@ void main() {
   test('matches reference Mulberry32 output', () {
     // Reference values from the canonical JavaScript implementation, seed 1.
     final r = Rng(1);
-    expect([for (var i = 0; i < 3; i++) r.nextUint32()],
-        [2693262067, 11749833, 2265367787]);
+    expect(
+      [for (var i = 0; i < 3; i++) r.nextUint32()],
+      [2693262067, 11749833, 2265367787],
+    );
   });
 
   test('resumes exactly from saved state', () {

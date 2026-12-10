@@ -26,9 +26,11 @@ void main() {
         expect(result.popped, isNotEmpty, reason: ctx);
 
         // Tile count: before − popped + one row.
-        expect(after.board.tileCount,
-            before.board.tileCount - result.popped.length + 4,
-            reason: ctx);
+        expect(
+          after.board.tileCount,
+          before.board.tileCount - result.popped.length + 4,
+          reason: ctx,
+        );
 
         // Columns never have gaps: implied by the column representation, so
         // check every popped tile is gone and every other tile survived.
@@ -36,18 +38,27 @@ void main() {
         final beforeIds = {for (final (_, t) in before.board.tiles) t.id};
         final afterIds = {for (final (_, t) in after.board.tiles) t.id};
         final pushedIds = {for (final t in result.pushedRow!) t.id};
-        expect(afterIds, beforeIds.difference(poppedIds).union(pushedIds),
-            reason: ctx);
+        expect(
+          afterIds,
+          beforeIds.difference(poppedIds).union(pushedIds),
+          reason: ctx,
+        );
 
         // Every popped tile shares the tapped colour.
         final color = before.board.tileAt(cell)!.colorIndex;
-        expect(result.popped.every((p) => p.tile.colorIndex == color), isTrue,
-            reason: ctx);
+        expect(
+          result.popped.every((p) => p.tile.colorIndex == color),
+          isTrue,
+          reason: ctx,
+        );
 
         // Colours stay within range.
         for (final (_, t) in after.board.tiles) {
-          expect(t.colorIndex, inInclusiveRange(0, after.activeColors - 1),
-              reason: ctx);
+          expect(
+            t.colorIndex,
+            inInclusiveRange(0, after.activeColors - 1),
+            reason: ctx,
+          );
         }
 
         // A live board never exceeds the height; a finished one does.
@@ -60,8 +71,11 @@ void main() {
         }
 
         expect(after.score, before.score + result.points, reason: ctx);
-        expect(after.upcomingRows, hasLength(after.isOver ? 0 : 1),
-            reason: ctx);
+        expect(
+          after.upcomingRows,
+          hasLength(after.isOver ? 0 : 1),
+          reason: ctx,
+        );
         state = after;
       }
       expect(state.isOver, isTrue, reason: 'seed $g should end');

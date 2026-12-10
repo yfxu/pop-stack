@@ -7,12 +7,13 @@ import 'package:test/test.dart';
 /// Stored replays must keep producing the same game. If a rule change is
 /// meant to alter outcomes, re-record with `dart run tool/record_replays.dart`.
 void main() {
-  final files = Directory('test/engine/replays')
-      .listSync()
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.json'))
-      .toList()
-    ..sort((a, b) => a.path.compareTo(b.path));
+  final files =
+      Directory('test/engine/replays')
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.json'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
 
   test('fixtures exist', () => expect(files, isNotEmpty));
 

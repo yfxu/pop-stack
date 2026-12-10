@@ -52,7 +52,9 @@ void main(List<String> args) {
     }
     turns.sort();
     int pct(double p) => turns[((turns.length - 1) * p).round()];
-    print('$name: median ${pct(.5)} turns, p10 ${pct(.1)}, p90 ${pct(.9)}, '
-        'max ${turns.last}; final colours $colors');
+    print(
+      '$name: median ${pct(.5)} turns, p10 ${pct(.1)}, p90 ${pct(.9)}, '
+      'max ${turns.last}; final colours $colors',
+    );
   }
 }

@@ -34,17 +34,21 @@ void main() {
     }
 
     final file = File('test/engine/replays/seed_$seed.json');
-    file.writeAsStringSync(encoder.convert({
-      'replay': Replay(seed: seed, actions: actions).toJson(),
-      'expected': {
-        'score': state.score,
-        'turn': state.turn,
-        'activeColors': state.activeColors,
-        'finalState': state.toJson(),
-      },
-    }));
-    stdout.writeln('${file.path}: ${actions.length} taps, '
-        'score ${state.score}, turns ${state.turn}, '
-        'colours ${state.activeColors}');
+    file.writeAsStringSync(
+      encoder.convert({
+        'replay': Replay(seed: seed, actions: actions).toJson(),
+        'expected': {
+          'score': state.score,
+          'turn': state.turn,
+          'activeColors': state.activeColors,
+          'finalState': state.toJson(),
+        },
+      }),
+    );
+    stdout.writeln(
+      '${file.path}: ${actions.length} taps, '
+      'score ${state.score}, turns ${state.turn}, '
+      'colours ${state.activeColors}',
+    );
   }
 }

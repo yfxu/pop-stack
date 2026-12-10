@@ -99,8 +99,9 @@ void main() {
   test('modifiers survive save and load', () {
     final s = stateFrom(board, modifiers: [const FreezeRows(3), const Mono()]);
     final loaded = GameState.fromJson(
-        jsonDecode(jsonEncode(s.toJson(registry))) as Map<String, Object?>,
-        registry);
+      jsonDecode(jsonEncode(s.toJson(registry))) as Map<String, Object?>,
+      registry,
+    );
     expect(loaded.toJson(registry), s.toJson(registry));
     expect((loaded.modifiers.first as FreezeRows).turnsLeft, 3);
   });

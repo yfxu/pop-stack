@@ -22,8 +22,11 @@ final class TapTile extends GameAction {
   final Cell cell;
 
   @override
-  Map<String, Object?> toJson() =>
-      {'type': 'tap', 'col': cell.col, 'row': cell.row};
+  Map<String, Object?> toJson() => {
+    'type': 'tap',
+    'col': cell.col,
+    'row': cell.row,
+  };
 
   @override
   bool operator ==(Object other) => other is TapTile && other.cell == cell;

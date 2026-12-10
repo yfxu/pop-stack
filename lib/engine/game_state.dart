@@ -17,9 +17,10 @@ class GameState {
     List<Modifier> modifiers = const [],
     this.tilesPopped = 0,
     this.biggestIsland = 0,
-  })  : upcomingRows = List.unmodifiable(
-            [for (final r in upcomingRows) List<int>.unmodifiable(r)]),
-        modifiers = List.unmodifiable(modifiers);
+  }) : upcomingRows = List.unmodifiable([
+         for (final r in upcomingRows) List<int>.unmodifiable(r),
+       ]),
+       modifiers = List.unmodifiable(modifiers);
 
   /// The seed this game started from (for replays and bug reports).
   final int seed;
@@ -44,26 +45,59 @@ class GameState {
 
   List<int> get nextRow => upcomingRows.first;
 
-  Map<String, Object?> toJson([ModifierRegistry registry = const ModifierRegistry()]) => {
-        'seed': seed,
-        'columns': [
-          for (final c in board.columns)
-            [for (final t in c) [t.id, t.colorIndex]],
-        ],
-        'upcomingRows': upcomingRows,
-        'score': score,
-        'turn': turn,
-        'activeColors': activeColors,
-        'rngState': rngState,
-        'nextTileId': nextTileId,
-        'isOver': isOver,
-        'modifiers': [for (final m in modifiers) registry.encode(m)],
-        'tilesPopped': tilesPopped,
-        'biggestIsland': biggestIsland,
-      };
+  /// For tools and tests (debug menu, fixtures). Game logic never calls it:
+  /// only `GameEngine.apply` advances a game.
+  GameState copyWith({
+    Board? board,
+    List<List<int>>? upcomingRows,
+    int? score,
+    int? turn,
+    int? activeColors,
+    int? rngState,
+    int? nextTileId,
+    bool? isOver,
+    List<Modifier>? modifiers,
+  }) => GameState(
+    seed: seed,
+    board: board ?? this.board,
+    upcomingRows: upcomingRows ?? this.upcomingRows,
+    score: score ?? this.score,
+    turn: turn ?? this.turn,
+    activeColors: activeColors ?? this.activeColors,
+    rngState: rngState ?? this.rngState,
+    nextTileId: nextTileId ?? this.nextTileId,
+    isOver: isOver ?? this.isOver,
+    modifiers: modifiers ?? this.modifiers,
+    tilesPopped: tilesPopped,
+    biggestIsland: biggestIsland,
+  );
 
-  factory GameState.fromJson(Map<String, Object?> json,
-      [ModifierRegistry registry = const ModifierRegistry()]) {
+  Map<String, Object?> toJson([
+    ModifierRegistry registry = const ModifierRegistry(),
+  ]) => {
+    'seed': seed,
+    'columns': [
+      for (final c in board.columns)
+        [
+          for (final t in c) [t.id, t.colorIndex],
+        ],
+    ],
+    'upcomingRows': upcomingRows,
+    'score': score,
+    'turn': turn,
+    'activeColors': activeColors,
+    'rngState': rngState,
+    'nextTileId': nextTileId,
+    'isOver': isOver,
+    'modifiers': [for (final m in modifiers) registry.encode(m)],
+    'tilesPopped': tilesPopped,
+    'biggestIsland': biggestIsland,
+  };
+
+  factory GameState.fromJson(
+    Map<String, Object?> json, [
+    ModifierRegistry registry = const ModifierRegistry(),
+  ]) {
     List<T> list<T>(Object? v) => (v as List).cast<T>();
     return GameState(
       seed: json['seed'] as int,

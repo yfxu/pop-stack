@@ -23,7 +23,8 @@ void main() {
 
     // Save, reload through real JSON text, keep playing both copies.
     var resumed = GameState.fromJson(
-        jsonDecode(jsonEncode(straight.toJson())) as Map<String, Object?>);
+      jsonDecode(jsonEncode(straight.toJson())) as Map<String, Object?>,
+    );
     expect(resumed.toJson(), straight.toJson());
 
     for (var i = 0; i < 100 && !straight.isOver; i++) {
@@ -43,8 +44,9 @@ void main() {
       (state, _) = engine.apply(state, a);
     }
     final replay = Replay.fromJson(
-        jsonDecode(jsonEncode(Replay(seed: 77, actions: actions).toJson()))
-            as Map<String, Object?>);
+      jsonDecode(jsonEncode(Replay(seed: 77, actions: actions).toJson()))
+          as Map<String, Object?>,
+    );
     expect(replay.run(engine).toJson(), state.toJson());
   });
 }

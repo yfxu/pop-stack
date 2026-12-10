@@ -7,9 +7,9 @@ class GameConfig {
     this.previewDepth = 1,
     this.startColors = 4,
     this.colorUnlockTurns = const [40, 100, 180],
-  })  : assert(width > 0),
-        assert(startRows <= height),
-        assert(previewDepth >= 1);
+  }) : assert(width > 0),
+       assert(startRows <= height),
+       assert(previewDepth >= 1);
 
   final int width;
   final int height;

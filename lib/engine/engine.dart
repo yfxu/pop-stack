@@ -43,12 +43,12 @@ class GameEngine {
     final rng = Rng(seed);
     final active = activeColorsForTurn(config, 0);
     List<int> row() => generateRow(
-          rng: rng,
-          width: config.width,
-          activeColors: active,
-          turn: 0,
-          modifiers: modifiers,
-        );
+      rng: rng,
+      width: config.width,
+      activeColors: active,
+      turn: 0,
+      modifiers: modifiers,
+    );
 
     var nextId = 0;
     final columns = List.generate(config.width, (_) => <Tile>[]);

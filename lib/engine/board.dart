@@ -41,8 +41,9 @@ class Cell {
 /// c. Gravity always holds, so a column never has gaps.
 class Board {
   Board(List<List<Tile>> columns)
-      : columns = List.unmodifiable(
-            [for (final c in columns) List<Tile>.unmodifiable(c)]);
+    : columns = List.unmodifiable([
+        for (final c in columns) List<Tile>.unmodifiable(c),
+      ]);
 
   final List<List<Tile>> columns;
 
@@ -81,5 +82,7 @@ class Board {
     }
   }
 
-  List<List<Tile>> mutableCopy() => [for (final c in columns) [...c]];
+  List<List<Tile>> mutableCopy() => [
+    for (final c in columns) [...c],
+  ];
 }

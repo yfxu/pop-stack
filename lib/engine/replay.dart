@@ -9,17 +9,17 @@ class Replay {
   final List<GameAction> actions;
 
   Map<String, Object?> toJson() => {
-        'seed': seed,
-        'actions': [for (final a in actions) a.toJson()],
-      };
+    'seed': seed,
+    'actions': [for (final a in actions) a.toJson()],
+  };
 
   factory Replay.fromJson(Map<String, Object?> json) => Replay(
-        seed: json['seed'] as int,
-        actions: [
-          for (final a in (json['actions'] as List).cast<Map>())
-            GameAction.fromJson(a.cast<String, Object?>()),
-        ],
-      );
+    seed: json['seed'] as int,
+    actions: [
+      for (final a in (json['actions'] as List).cast<Map>())
+        GameAction.fromJson(a.cast<String, Object?>()),
+    ],
+  );
 
   GameState run(GameEngine engine) {
     var state = engine.newGame(seed: seed);

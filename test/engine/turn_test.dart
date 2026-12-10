@@ -10,19 +10,24 @@ const engine = GameEngine();
 void main() {
   group('a turn', () {
     test('pops the island, applies gravity, then pushes the preview row', () {
-      final s = stateFrom([
-        [0, 1, 2],
-        [0, 3],
-        [1],
-        [2],
-      ], upcoming: [
-        [3, 3, 2, 1],
-      ]);
+      final s = stateFrom(
+        [
+          [0, 1, 2],
+          [0, 3],
+          [1],
+          [2],
+        ],
+        upcoming: [
+          [3, 3, 2, 1],
+        ],
+      );
       final (next, result) = engine.apply(s, tap(0, 0));
 
       expect(result.accepted, isTrue);
-      expect(result.popped.map((p) => p.cell),
-          [const Cell(0, 0), const Cell(1, 0)]);
+      expect(result.popped.map((p) => p.cell), [
+        const Cell(0, 0),
+        const Cell(1, 0),
+      ]);
       expect(colorsOf(next.board), [
         [3, 1, 2],
         [3, 3],
@@ -40,8 +45,10 @@ void main() {
         [3],
       ]);
       final (_, result) = engine.apply(s, tap(0, 0));
-      expect(result.falls.map((m) => (m.col, m.fromRow, m.toRow)),
-          [(0, 1, 0), (0, 2, 1)]);
+      expect(result.falls.map((m) => (m.col, m.fromRow, m.toRow)), [
+        (0, 1, 0),
+        (0, 2, 1),
+      ]);
     });
 
     test('pushed row tiles get fresh unique ids', () {
@@ -185,14 +192,18 @@ void main() {
     });
 
     test('unlocks on the threshold turn; only new rows use it', () {
-      final s = stateFrom([
-        [0],
-        [1],
-        [2],
-        [3],
-      ], turn: 39, upcoming: [
-        [0, 1, 2, 3],
-      ]);
+      final s = stateFrom(
+        [
+          [0],
+          [1],
+          [2],
+          [3],
+        ],
+        turn: 39,
+        upcoming: [
+          [0, 1, 2, 3],
+        ],
+      );
       final (next, result) = engine.apply(s, tap(0, 0));
       expect(next.turn, 40);
       expect(result.unlockedColors, 5);
@@ -205,12 +216,17 @@ void main() {
       Set<int> previewColorsAfterTurn(int turn) {
         final seen = <int>{};
         for (var seed = 0; seed < 300; seed++) {
-          final s = stateFrom([
-            [0],
-            [1],
-            [2],
-            [3],
-          ], turn: turn, seed: seed, activeColors: 4);
+          final s = stateFrom(
+            [
+              [0],
+              [1],
+              [2],
+              [3],
+            ],
+            turn: turn,
+            seed: seed,
+            activeColors: 4,
+          );
           final (next, _) = engine.apply(s, tap(0, 0));
           for (final c in next.nextRow) {
             expect(c, lessThan(next.activeColors));

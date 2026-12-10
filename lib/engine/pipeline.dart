@@ -18,14 +18,14 @@ class TurnContext {
     required this.action,
     required this.config,
     required this.scoring,
-  })  : columns = before.board.mutableCopy(),
-        upcoming = [...before.upcomingRows],
-        rng = Rng.fromState(before.rngState),
-        nextTileId = before.nextTileId,
-        score = before.score,
-        turn = before.turn,
-        activeColors = before.activeColors,
-        modifiers = [...before.modifiers];
+  }) : columns = before.board.mutableCopy(),
+       upcoming = [...before.upcomingRows],
+       rng = Rng.fromState(before.rngState),
+       nextTileId = before.nextTileId,
+       score = before.score,
+       turn = before.turn,
+       activeColors = before.activeColors,
+       modifiers = [...before.modifiers];
 
   final GameState before;
   final GameAction action;
@@ -54,30 +54,30 @@ class TurnContext {
   int? unlockedColors;
 
   GameState toState() => GameState(
-        seed: before.seed,
-        board: Board(columns),
-        upcomingRows: upcoming,
-        score: score,
-        turn: turn,
-        activeColors: activeColors,
-        rngState: rng.state,
-        nextTileId: nextTileId,
-        isOver: isOver,
-        modifiers: modifiers,
-        tilesPopped: before.tilesPopped + popped.length,
-        biggestIsland: popped.length > before.biggestIsland
-            ? popped.length
-            : before.biggestIsland,
-      );
+    seed: before.seed,
+    board: Board(columns),
+    upcomingRows: upcoming,
+    score: score,
+    turn: turn,
+    activeColors: activeColors,
+    rngState: rng.state,
+    nextTileId: nextTileId,
+    isOver: isOver,
+    modifiers: modifiers,
+    tilesPopped: before.tilesPopped + popped.length,
+    biggestIsland: popped.length > before.biggestIsland
+        ? popped.length
+        : before.biggestIsland,
+  );
 
   TurnResult toResult() => TurnResult(
-        popped: List.unmodifiable(popped),
-        falls: List.unmodifiable(falls),
-        pushedRow: pushedRow == null ? null : List.unmodifiable(pushedRow!),
-        points: points,
-        unlockedColors: unlockedColors,
-        gameOver: isOver,
-      );
+    popped: List.unmodifiable(popped),
+    falls: List.unmodifiable(falls),
+    pushedRow: pushedRow == null ? null : List.unmodifiable(pushedRow!),
+    points: points,
+    unlockedColors: unlockedColors,
+    gameOver: isOver,
+  );
 }
 
 /// One named step of a turn.
@@ -180,21 +180,20 @@ void progressionPhase(TurnContext ctx) {
   if (active > ctx.activeColors) ctx.unlockedColors = active;
   ctx.activeColors = active;
   while (ctx.upcoming.length < ctx.config.previewDepth) {
-    ctx.upcoming.add(generateRow(
-      rng: ctx.rng,
-      width: ctx.config.width,
-      activeColors: ctx.activeColors,
-      turn: ctx.turn,
-      modifiers: ctx.modifiers,
-    ));
+    ctx.upcoming.add(
+      generateRow(
+        rng: ctx.rng,
+        width: ctx.config.width,
+        activeColors: ctx.activeColors,
+        turn: ctx.turn,
+        modifiers: ctx.modifiers,
+      ),
+    );
   }
 }
 
 /// Let modifiers count down and expire.
 void modifierTurnEndPhase(TurnContext ctx) {
   if (ctx.isOver || ctx.modifiers.isEmpty) return;
-  ctx.modifiers = [
-    for (final m in ctx.modifiers)
-      ?m.onTurnEnd(ctx),
-  ];
+  ctx.modifiers = [for (final m in ctx.modifiers) ?m.onTurnEnd(ctx)];
 }

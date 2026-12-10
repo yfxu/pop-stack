@@ -32,7 +32,7 @@ GameState stateFrom(
 }
 
 List<List<int>> colorsOf(Board board) => [
-      for (final c in board.columns) [for (final t in c) t.colorIndex],
-    ];
+  for (final c in board.columns) [for (final t in c) t.colorIndex],
+];
 
 TapTile tap(int col, int row) => TapTile(Cell(col, row));

@@ -37,13 +37,13 @@ class TurnResult {
   }) : accepted = true;
 
   const TurnResult._ignored()
-      : accepted = false,
-        popped = const [],
-        falls = const [],
-        pushedRow = null,
-        points = 0,
-        unlockedColors = null,
-        gameOver = false;
+    : accepted = false,
+      popped = const [],
+      falls = const [],
+      pushedRow = null,
+      points = 0,
+      unlockedColors = null,
+      gameOver = false;
 
   /// Result for an input that changed nothing (empty cell, game over).
   static const ignored = TurnResult._ignored();
