@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../themes/game_theme.dart';
+import '../widgets/flat_button.dart';
 
 /// Shown over the board when a game ends. It waits for the final turn's
 /// animation so the overflow is seen, then fades in. "Play again" stays
@@ -15,6 +16,7 @@ class GameOverOverlay extends StatefulWidget {
     required this.isNewBest,
     required this.theme,
     required this.onPlayAgain,
+    required this.onHome,
   });
 
   static const appearDelay = Duration(milliseconds: 450);
@@ -28,6 +30,7 @@ class GameOverOverlay extends StatefulWidget {
   final bool isNewBest;
   final GameTheme theme;
   final VoidCallback onPlayAgain;
+  final VoidCallback onHome;
 
   @override
   State<GameOverOverlay> createState() => _GameOverOverlayState();
@@ -124,22 +127,19 @@ class _GameOverOverlayState extends State<GameOverOverlay> {
               ),
             ],
             const SizedBox(height: 32),
-            FilledButton(
+            FlatButton(
               key: const Key('playAgain'),
-              style: FilledButton.styleFrom(
-                backgroundColor: t.text,
-                foregroundColor: t.background,
-                shape: const RoundedRectangleBorder(),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 16,
-                ),
-              ),
+              label: 'PLAY AGAIN',
+              primary: true,
+              theme: t,
               onPressed: _armed ? widget.onPlayAgain : null,
-              child: const Text(
-                'Play again',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
+            ),
+            const SizedBox(height: 12),
+            FlatButton(
+              key: const Key('gameOverHome'),
+              label: 'HOME',
+              theme: t,
+              onPressed: _armed ? widget.onHome : null,
             ),
           ],
         ),

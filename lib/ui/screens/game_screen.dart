@@ -9,12 +9,13 @@ import '../board/board_view.dart';
 import '../themes/game_theme.dart';
 import 'debug_sheet.dart';
 import 'game_over_overlay.dart';
+import 'pause_overlay.dart';
 import 'score_counter.dart';
 
 /// Board on the left filling the height; a narrow right column holds the
 /// score (set vertically), turn count, controls, and space reserved for
 /// future power-up buttons.
-class GameScreen extends StatelessWidget {
+class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
     required this.controller,
@@ -26,18 +27,52 @@ class GameScreen extends StatelessWidget {
   final GameTheme theme;
   final GameFeedback feedback;
 
+  @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> {
   static const _panelWidth = 64.0;
   static const _panelGap = 16.0;
 
+  bool _paused = false;
+
+  GameController get controller => widget.controller;
+  GameTheme get theme => widget.theme;
+  GameFeedback get feedback => widget.feedback;
+
+  void _setPaused(bool paused) => setState(() => _paused = paused);
+
+  void _goHome() => Navigator.of(context).pop();
+
+  /// Android back: pauses a live game (or resumes it); leaves a finished one.
+  void _onBack() {
+    if (controller.state.isOver) {
+      _goHome();
+    } else {
+      _setPaused(!_paused);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: theme.brightness == Brightness.dark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
-      child: ColoredBox(
-        color: theme.background,
-        child: SafeArea(
+      child: Scaffold(
+        backgroundColor: theme.background,
+        body: SafeArea(
           child: ListenableBuilder(
             listenable: controller,
             builder: (context, _) {
@@ -80,6 +115,7 @@ class GameScreen extends StatelessWidget {
                                 child: _SidePanel(
                                   controller: controller,
                                   theme: theme,
+                                  onPause: () => _setPaused(true),
                                 ),
                               ),
                             ],
@@ -88,6 +124,16 @@ class GameScreen extends StatelessWidget {
                       },
                     ),
                   ),
+                  if (_paused && !state.isOver)
+                    PauseOverlay(
+                      theme: theme,
+                      onResume: () => _setPaused(false),
+                      onRestart: () {
+                        controller.newGame();
+                        _setPaused(false);
+                      },
+                      onHome: _goHome,
+                    ),
                   if (state.isOver)
                     GameOverOverlay(
                       key: ValueKey(state.seed),
@@ -96,6 +142,7 @@ class GameScreen extends StatelessWidget {
                       isNewBest: controller.lastGameWasBest,
                       theme: theme,
                       onPlayAgain: () => controller.newGame(),
+                      onHome: _goHome,
                     ),
                 ],
               );
@@ -108,10 +155,15 @@ class GameScreen extends StatelessWidget {
 }
 
 class _SidePanel extends StatelessWidget {
-  const _SidePanel({required this.controller, required this.theme});
+  const _SidePanel({
+    required this.controller,
+    required this.theme,
+    required this.onPause,
+  });
 
   final GameController controller;
   final GameTheme theme;
+  final VoidCallback onPause;
 
   @override
   Widget build(BuildContext context) {
@@ -163,9 +215,10 @@ class _SidePanel extends StatelessWidget {
             onPressed: () => showDebugSheet(context, controller),
           ),
         IconButton(
-          tooltip: 'Restart',
-          icon: Icon(Icons.refresh, color: theme.textMuted),
-          onPressed: () => controller.newGame(),
+          key: const Key('pause'),
+          tooltip: 'Pause',
+          icon: Icon(Icons.pause, color: theme.textMuted, size: 30),
+          onPressed: onPause,
         ),
       ],
     );

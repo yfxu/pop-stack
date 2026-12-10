@@ -202,7 +202,6 @@ class BoardPainter extends CustomPainter {
 
   static const previewAlpha = 0.4;
 
-
   @override
   void paint(Canvas canvas, Size size) {
     final g = geometry;

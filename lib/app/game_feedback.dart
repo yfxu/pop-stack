@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../engine/engine.dart';
 import 'audio/sound_effects.dart';
+import 'persistence/settings.dart';
 
 /// Sound and haptics for game events. The board animation calls these in
 /// time with what is on screen.
@@ -33,13 +34,13 @@ class SilentFeedback implements GameFeedback {
 }
 
 class DeviceFeedback implements GameFeedback {
-  DeviceFeedback(this.sounds);
+  DeviceFeedback(this.sounds, this.settings);
 
   final SoundEffects sounds;
+  final Settings settings;
 
-  /// Settings toggles (a settings screen arrives in milestone 4).
-  bool soundOn = true;
-  bool hapticsOn = true;
+  bool get soundOn => settings.soundOn;
+  bool get hapticsOn => settings.hapticsOn;
 
   /// Islands this big get a heavier haptic.
   static const bigIsland = 8;

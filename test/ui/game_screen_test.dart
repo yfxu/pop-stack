@@ -3,7 +3,7 @@ import 'package:island_pop/app/debug_tools.dart';
 import 'package:island_pop/app/game_controller.dart';
 import 'package:island_pop/app/game_feedback.dart';
 import 'package:island_pop/engine/engine.dart';
-import 'package:island_pop/main.dart';
+import 'package:island_pop/ui/screens/game_screen.dart';
 import 'package:island_pop/ui/board/board_geometry.dart';
 import 'package:island_pop/ui/board/board_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +20,9 @@ Future<GameController> pumpGame(
   addTearDown(tester.view.reset);
   final controller = GameController(seed: seed);
   await tester.pumpWidget(
-    IslandPopApp(controller: controller, feedback: feedback),
+    MaterialApp(
+      home: GameScreen(controller: controller, feedback: feedback),
+    ),
   );
   return controller;
 }
