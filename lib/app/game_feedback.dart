@@ -1,0 +1,84 @@
+import 'dart:math';
+
+import 'package:flutter/services.dart';
+
+import '../engine/engine.dart';
+import 'audio/sound_effects.dart';
+
+/// Sound and haptics for game events. The board animation calls these in
+/// time with what is on screen.
+abstract class GameFeedback {
+  /// A turn was accepted (called the instant the finger lands).
+  void turnStarted(TurnResult result);
+
+  /// One wave step of a pop is starting.
+  void popStep(TurnResult result, int step);
+
+  void colourUnlocked();
+
+  void gameOver();
+}
+
+/// For tests and anywhere feedback is unwanted.
+class SilentFeedback implements GameFeedback {
+  const SilentFeedback();
+  @override
+  void turnStarted(TurnResult result) {}
+  @override
+  void popStep(TurnResult result, int step) {}
+  @override
+  void colourUnlocked() {}
+  @override
+  void gameOver() {}
+}
+
+class DeviceFeedback implements GameFeedback {
+  DeviceFeedback(this.sounds);
+
+  final SoundEffects sounds;
+
+  /// Settings toggles (a settings screen arrives in milestone 4).
+  bool soundOn = true;
+  bool hapticsOn = true;
+
+  /// Islands this big get a heavier haptic.
+  static const bigIsland = 8;
+
+  @override
+  void turnStarted(TurnResult result) {
+    if (!hapticsOn) return;
+    if (result.popped.length >= bigIsland) {
+      HapticFeedback.heavyImpact();
+    } else {
+      HapticFeedback.lightImpact();
+    }
+  }
+
+  @override
+  void popStep(TurnResult result, int step) {
+    if (!soundOn) return;
+    final size = result.popped.length;
+    // Bigger islands pop higher, and pitch climbs through the wave. A small
+    // per-turn detune keeps repeated pops from sounding mechanical.
+    final sizeLift = 0.035 * min(size - 1, 16);
+    final waveLift = 0.03 * min(step, 12);
+    final detune = ((result.popped.first.tile.id * 37) % 7 - 3) * 0.008;
+    // Many tiles on one step: a touch louder, never clipping.
+    final onStep = result.popped.where((p) => p.step == step).length;
+    sounds.pop(
+      speed: 1 + sizeLift + waveLift + detune,
+      volume: min(1.0, 0.6 + 0.1 * onStep),
+    );
+  }
+
+  @override
+  void colourUnlocked() {
+    if (soundOn) sounds.chime();
+  }
+
+  @override
+  void gameOver() {
+    if (soundOn) sounds.thud();
+    if (hapticsOn) HapticFeedback.vibrate();
+  }
+}

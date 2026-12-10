@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:island_pop/app/debug_tools.dart';
 import 'package:island_pop/app/game_controller.dart';
+import 'package:island_pop/app/game_feedback.dart';
 import 'package:island_pop/engine/engine.dart';
 import 'package:island_pop/main.dart';
 import 'package:island_pop/ui/board/board_geometry.dart';
@@ -9,14 +10,37 @@ import 'package:material_ui/material_ui.dart';
 
 const phone = Size(390, 844);
 
-Future<GameController> pumpGame(WidgetTester tester, {int seed = 7}) async {
+Future<GameController> pumpGame(
+  WidgetTester tester, {
+  int seed = 7,
+  GameFeedback feedback = const SilentFeedback(),
+}) async {
   tester.view.physicalSize = phone * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final controller = GameController(seed: seed);
-  await tester.pumpWidget(IslandPopApp(controller: controller));
+  await tester.pumpWidget(
+    IslandPopApp(controller: controller, feedback: feedback),
+  );
   return controller;
 }
+
+/// Records feedback calls as strings, e.g. 'turn', 'pop0', 'gameOver'.
+class RecordingFeedback implements GameFeedback {
+  final calls = <String>[];
+  @override
+  void turnStarted(TurnResult result) => calls.add('turn');
+  @override
+  void popStep(TurnResult result, int step) => calls.add('pop$step');
+  @override
+  void colourUnlocked() => calls.add('unlock');
+  @override
+  void gameOver() => calls.add('gameOver');
+}
+
+/// Lets every animation (turn, score tick, particles) finish.
+Future<void> settle(WidgetTester tester) =>
+    tester.pump(const Duration(seconds: 1));
 
 BoardPainter painterOf(WidgetTester tester) => tester
     .widgetList<CustomPaint>(find.byType(CustomPaint))
@@ -73,9 +97,10 @@ void main() {
     final island = findIsland(controller.state.board, const Cell(0, 0)).length;
     await tester.tapAt(cellCentre(tester, const Cell(0, 0)));
     await tester.pump();
-
     expect(controller.state.turn, 1);
     expect(textOf(tester, 'turn'), '1');
+
+    await settle(tester);
     expect(textOf(tester, 'score'), '$island');
     expect(painterOf(tester).state, same(controller.state));
     expect(painterOf(tester).state.nextRow, controller.state.nextRow);
@@ -101,18 +126,78 @@ void main() {
     await tester.tapAt(cellCentre(tester, const Cell(0, 19)));
     await tester.pump();
     expect(controller.state.isOver, isTrue);
-    expect(find.text('GAME OVER'), findsOneWidget);
     expect(textOf(tester, 'finalScore'), '${controller.state.score}');
+    final opacity = find.byType(AnimatedOpacity);
+    expect(
+      tester.widget<AnimatedOpacity>(opacity).opacity,
+      0,
+      reason: 'waits for the final turn to animate',
+    );
 
-    await tester.tap(find.byKey(const Key('playAgain')));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.widget<AnimatedOpacity>(opacity).opacity, 1);
+    await tester.tap(find.byKey(const Key('playAgain')), warnIfMissed: false);
     await tester.pump();
     expect(controller.state.isOver, isTrue, reason: 'still inert');
 
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.byKey(const Key('playAgain')));
     await tester.pump();
     expect(controller.state.isOver, isFalse);
     expect(controller.state.turn, 0);
     expect(find.text('GAME OVER'), findsNothing);
+  });
+
+  testWidgets('feedback fires in time with the animation', (tester) async {
+    final fb = RecordingFeedback();
+    final controller = await pumpGame(tester, feedback: fb);
+    // Find a multi-step island so the wave has later steps.
+    final start = [for (final (cell, _) in controller.state.board.tiles) cell]
+        .firstWhere((c) => findIsland(controller.state.board, c).length >= 3);
+    final island = findIsland(controller.state.board, start);
+    final steps = island.last.step + 1;
+
+    await tester.tapAt(cellCentre(tester, start));
+    // The haptic and first pop fire on the touch itself, before any frame.
+    expect(fb.calls, ['turn', 'pop0']);
+
+    await settle(tester);
+    expect(fb.calls, ['turn', for (var s = 0; s < steps; s++) 'pop$s']);
+  });
+
+  testWidgets('a tap mid-animation starts the next turn at once', (
+    tester,
+  ) async {
+    final fb = RecordingFeedback();
+    final controller = await pumpGame(tester, feedback: fb);
+    await tester.tapAt(cellCentre(tester, const Cell(0, 0)));
+    await tester.pump(const Duration(milliseconds: 30));
+
+    // Mid-animation, the bottom row's tiles have barely moved, so tapping
+    // where column 3's bottom tile is drawn hits it.
+    final before = controller.state;
+    await tester.tapAt(cellCentre(tester, const Cell(3, 1)));
+    expect(controller.state.turn, 2);
+    expect(identical(controller.state, before), isFalse);
+    expect(fb.calls.where((c) => c == 'turn'), hasLength(2));
+    await settle(tester);
+  });
+
+  testWidgets('game over plays the thud', (tester) async {
+    final fb = RecordingFeedback();
+    final controller = await pumpGame(tester, feedback: fb);
+    controller.debugReplaceState(debugFillBoard(controller.state, 20));
+    await tester.pump();
+    await tester.tapAt(cellCentre(tester, const Cell(0, 19)));
+    await settle(tester);
+    expect(fb.calls, contains('gameOver'));
+  });
+
+  testWidgets('score ticks up to the new total', (tester) async {
+    final controller = await pumpGame(tester);
+    await tester.tapAt(cellCentre(tester, const Cell(0, 0)));
+    await tester.pump();
+    await settle(tester);
+    expect(textOf(tester, 'score'), '${controller.state.score}');
   });
 }

@@ -221,7 +221,7 @@ class GameTheme {
 - All 7 tile colours must be clearly distinct from each other and from the board background, including the 4 starting colours on their own.
 - Each palette is checked with a colour-blindness simulator before it ships.
 - A setting adds a small symbol to each tile colour (circle, triangle, and so on) for players who need it, in any theme.
-- Tiles are perfect squares with no rounded corners and a 1–2 px gap between them, matching the original's flat look.
+- Tiles are perfect squares with no rounded corners and no gap between them, so a same-colour island reads as one solid shape. Adjacent colours must therefore stay distinct without a separator.
 
 The chosen theme id is saved in settings. A theme picker shows a live mini-board in each theme.
 
@@ -276,8 +276,8 @@ The board fills the screen's height. Tile size is the smaller of the available w
 
 **Turn animation**
 
-1. **Pop** (about 180 ms): tiles scale up slightly, then shrink to nothing and fade, with a small burst of square particles. Pops run as a wave outward from the tapped tile, about 15 ms between steps.
-2. **Fall** (about 120 ms, ease-in): tiles above drop into the gaps.
+1. **Pop**: each popped tile stays a full-size square and launches off the board with a random upward kick, sideways drift and spin, then falls under gravity until it leaves the screen (usually under a second). Launches run as a wave outward from the tapped tile, about 15 ms between steps. Flying tiles never block input.
+2. **Fall** (about 120 ms, ease-in, starting about 70 ms after the last launch): tiles above drop into the gaps.
 3. **Rise** (about 120 ms, ease-out): the preview row slides up into row 0 and the whole board lifts by one.
 4. **Score**: the counter ticks up with a short scale bump.
 

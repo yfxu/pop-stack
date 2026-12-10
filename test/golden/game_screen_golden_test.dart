@@ -39,7 +39,9 @@ void main() {
     controller.debugReplaceState(debugFillBoard(controller.state, 20));
     controller.tap(const Cell(0, 19));
     await tester.pumpWidget(IslandPopApp(controller: controller));
-    await tester.pump(const Duration(seconds: 1));
+    // Overlay waits for the last turn, then fades in.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
     await expectLater(
       find.byType(IslandPopApp),
       matchesGoldenFile('goldens/game_over.png'),

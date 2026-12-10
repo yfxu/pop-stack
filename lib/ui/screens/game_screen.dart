@@ -3,11 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
+import '../../app/game_feedback.dart';
 import '../board/board_geometry.dart';
 import '../board/board_view.dart';
 import '../themes/game_theme.dart';
 import 'debug_sheet.dart';
 import 'game_over_overlay.dart';
+import 'score_counter.dart';
 
 /// Board on the left filling the height; a narrow right column holds the
 /// score (set vertically), turn count, controls, and space reserved for
@@ -17,10 +19,12 @@ class GameScreen extends StatelessWidget {
     super.key,
     required this.controller,
     this.theme = GameTheme.plain,
+    this.feedback = const SilentFeedback(),
   });
 
   final GameController controller;
   final GameTheme theme;
+  final GameFeedback feedback;
 
   static const _panelWidth = 64.0;
   static const _panelGap = 16.0;
@@ -66,7 +70,8 @@ class GameScreen extends StatelessWidget {
                                 state: state,
                                 geometry: geometry,
                                 theme: theme,
-                                onTapCell: controller.tap,
+                                onTurn: controller.tap,
+                                feedback: feedback,
                               ),
                               const SizedBox(width: _panelGap),
                               SizedBox(
@@ -117,20 +122,15 @@ class _SidePanel extends StatelessWidget {
       children: [
         // Score set vertically, reading top to bottom, in a monospaced face
         // whose digits stay legible on their side.
-        RotatedBox(
-          quarterTurns: 1,
-          child: Text(
-            '${state.score}',
-            key: const Key('score'),
-            maxLines: 1,
-            style: TextStyle(
-              color: theme.text,
-              fontFamily: 'JetBrainsMono',
-              fontSize: 44,
-              fontWeight: FontWeight.w800,
-              height: 1,
-              fontFeatures: tabular,
-            ),
+        ScoreCounter(
+          score: state.score,
+          style: TextStyle(
+            color: theme.text,
+            fontFamily: 'JetBrainsMono',
+            fontSize: 44,
+            fontWeight: FontWeight.w800,
+            height: 1,
+            fontFeatures: tabular,
           ),
         ),
         const SizedBox(height: 16),

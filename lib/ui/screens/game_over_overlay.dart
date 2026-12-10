@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../themes/game_theme.dart';
 
-/// Shown over the board when a game ends. "Play again" is briefly inert so
-/// a player tapping fast when the board overflows doesn't skip the result.
+/// Shown over the board when a game ends. It waits for the final turn's
+/// animation so the overflow is seen, then fades in. "Play again" stays
+/// inert a little longer so a player tapping fast doesn't skip the result.
 class GameOverOverlay extends StatefulWidget {
   const GameOverOverlay({
     super.key,
@@ -16,7 +17,11 @@ class GameOverOverlay extends StatefulWidget {
     required this.onPlayAgain,
   });
 
-  static const inputDelay = Duration(milliseconds: 600);
+  static const appearDelay = Duration(milliseconds: 450);
+  static const fadeIn = Duration(milliseconds: 180);
+
+  /// From the end of the game until Play again responds.
+  static const inputDelay = Duration(milliseconds: 1000);
 
   final int score;
   final int turns;
@@ -29,20 +34,28 @@ class GameOverOverlay extends StatefulWidget {
 }
 
 class _GameOverOverlayState extends State<GameOverOverlay> {
+  bool _visible = false;
   bool _armed = false;
-  Timer? _timer;
+  late final List<Timer> _timers = [
+    Timer(GameOverOverlay.appearDelay, () {
+      if (mounted) setState(() => _visible = true);
+    }),
+    Timer(GameOverOverlay.inputDelay, () {
+      if (mounted) setState(() => _armed = true);
+    }),
+  ];
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(GameOverOverlay.inputDelay, () {
-      if (mounted) setState(() => _armed = true);
-    });
+    _timers; // start them
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    for (final t in _timers) {
+      t.cancel();
+    }
     super.dispose();
   }
 
@@ -50,74 +63,85 @@ class _GameOverOverlayState extends State<GameOverOverlay> {
   Widget build(BuildContext context) {
     final t = widget.theme;
     return Positioned.fill(
-      child: ColoredBox(
-        color: t.background.withValues(alpha: 0.82),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'GAME OVER',
-                style: TextStyle(
-                  color: t.textMuted,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
+      child: IgnorePointer(
+        ignoring: !_visible,
+        child: AnimatedOpacity(
+          opacity: _visible ? 1 : 0,
+          duration: GameOverOverlay.fadeIn,
+          child: _content(t),
+        ),
+      ),
+    );
+  }
+
+  Widget _content(GameTheme t) {
+    return ColoredBox(
+      color: t.background.withValues(alpha: 0.82),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'GAME OVER',
+              style: TextStyle(
+                color: t.textMuted,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 2,
               ),
-              const SizedBox(height: 12),
-              Text(
-                '${widget.score}',
-                key: const Key('finalScore'),
-                style: TextStyle(
-                  color: t.text,
-                  fontSize: 72,
-                  fontWeight: FontWeight.w800,
-                  height: 1,
-                ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '${widget.score}',
+              key: const Key('finalScore'),
+              style: TextStyle(
+                color: t.text,
+                fontSize: 72,
+                fontWeight: FontWeight.w800,
+                height: 1,
               ),
-              const SizedBox(height: 4),
-              Text(
-                '${widget.turns} turns survived',
-                style: TextStyle(color: t.textMuted, fontSize: 16),
-              ),
-              if (widget.isNewBest) ...[
-                const SizedBox(height: 16),
-                DecoratedBox(
-                  decoration: BoxDecoration(color: t.tileColors[1]),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    child: Text(
-                      'NEW BEST!',
-                      style: TextStyle(
-                        color: Color(0xFF17191D),
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1,
-                      ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${widget.turns} turns survived',
+              style: TextStyle(color: t.textMuted, fontSize: 16),
+            ),
+            if (widget.isNewBest) ...[
+              const SizedBox(height: 16),
+              DecoratedBox(
+                decoration: BoxDecoration(color: t.tileColors[1]),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  child: Text(
+                    'NEW BEST!',
+                    style: TextStyle(
+                      color: Color(0xFF17191D),
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
                     ),
                   ),
                 ),
-              ],
-              const SizedBox(height: 32),
-              FilledButton(
-                key: const Key('playAgain'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: t.text,
-                  foregroundColor: t.background,
-                  shape: const RoundedRectangleBorder(),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 16,
-                  ),
-                ),
-                onPressed: _armed ? widget.onPlayAgain : null,
-                child: const Text(
-                  'Play again',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
               ),
             ],
-          ),
+            const SizedBox(height: 32),
+            FilledButton(
+              key: const Key('playAgain'),
+              style: FilledButton.styleFrom(
+                backgroundColor: t.text,
+                foregroundColor: t.background,
+                shape: const RoundedRectangleBorder(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 16,
+                ),
+              ),
+              onPressed: _armed ? widget.onPlayAgain : null,
+              child: const Text(
+                'Play again',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
         ),
       ),
     );

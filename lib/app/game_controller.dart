@@ -30,10 +30,11 @@ class GameController extends ChangeNotifier {
 
   static int randomSeed() => Random().nextInt(1 << 32);
 
-  /// Taps on empty cells are ignored without notifying listeners.
-  void tap(Cell cell) {
+  /// Plays a turn. Returns the new state and what happened, or null if the
+  /// tap was ignored (empty cell, game over), without notifying listeners.
+  (GameState, TurnResult)? tap(Cell cell) {
     final (next, result) = engine.apply(_state, TapTile(cell));
-    if (!result.accepted) return;
+    if (!result.accepted) return null;
     _state = next;
     _lastResult = result;
     if (next.isOver) {
@@ -41,6 +42,7 @@ class GameController extends ChangeNotifier {
       if (_lastGameWasBest) _bestScore = next.score;
     }
     notifyListeners();
+    return (next, result);
   }
 
   void newGame({int? seed}) {
