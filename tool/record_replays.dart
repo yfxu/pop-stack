@@ -7,7 +7,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:island_pop/engine/engine.dart';
+import 'package:pop_stack/engine/engine.dart';
 
 void main() {
   const engine = GameEngine();

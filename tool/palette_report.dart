@@ -3,8 +3,8 @@
 //
 //   dart run tool/palette_report.dart
 // ignore_for_file: avoid_print
-import 'package:island_pop/ui/themes/game_theme.dart';
-import 'package:island_pop/ui/themes/palette_check.dart';
+import 'package:pop_stack/ui/themes/game_theme.dart';
+import 'package:pop_stack/ui/themes/palette_check.dart';
 
 void main() {
   for (final t in GameTheme.all) {

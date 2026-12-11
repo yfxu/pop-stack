@@ -1,10 +1,10 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:island_pop/engine/engine.dart';
-import 'package:island_pop/ui/board/board_geometry.dart';
-import 'package:island_pop/ui/board/flying_tiles.dart';
-import 'package:island_pop/ui/board/turn_animation.dart';
+import 'package:pop_stack/engine/engine.dart';
+import 'package:pop_stack/ui/board/board_geometry.dart';
+import 'package:pop_stack/ui/board/flying_tiles.dart';
+import 'package:pop_stack/ui/board/turn_animation.dart';
 
 import '../engine/helpers.dart';
 

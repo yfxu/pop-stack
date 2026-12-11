@@ -1,14 +1,14 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:island_pop/app/debug_tools.dart';
-import 'package:island_pop/app/game_controller.dart';
-import 'package:island_pop/engine/engine.dart';
-import 'package:island_pop/ui/screens/game_screen.dart';
-import 'package:island_pop/app/persistence/settings.dart';
-import 'package:island_pop/app/persistence/stats.dart';
-import 'package:island_pop/main.dart';
-import 'package:island_pop/ui/themes/game_theme.dart';
+import 'package:pop_stack/app/debug_tools.dart';
+import 'package:pop_stack/app/game_controller.dart';
+import 'package:pop_stack/engine/engine.dart';
+import 'package:pop_stack/ui/screens/game_screen.dart';
+import 'package:pop_stack/app/persistence/settings.dart';
+import 'package:pop_stack/app/persistence/stats.dart';
+import 'package:pop_stack/main.dart';
+import 'package:pop_stack/ui/themes/game_theme.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Key;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -94,7 +94,7 @@ void main() {
       addTearDown(tester.view.reset);
       SharedPreferences.setMockInitialValues({});
       final settings = await Settings.load();
-      await tester.pumpWidget(IslandPopApp(controller: c, settings: settings));
+      await tester.pumpWidget(PopStackApp(controller: c, settings: settings));
     }
 
     Stats someStats() {

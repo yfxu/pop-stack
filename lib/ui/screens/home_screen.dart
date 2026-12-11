@@ -191,9 +191,9 @@ class _Logo extends StatelessWidget {
           child: CustomPaint(painter: _LogoPainter(theme, tile)),
         ),
         const SizedBox(height: 28),
-        Text('ISLAND', style: title),
-        const SizedBox(height: 4),
         Text('POP', style: title.copyWith(color: theme.tileColors[0])),
+        const SizedBox(height: 4),
+        Text('STACK', style: title),
       ],
     );
   }

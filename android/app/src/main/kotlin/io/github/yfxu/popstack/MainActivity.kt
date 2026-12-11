@@ -1,4 +1,4 @@
-package com.islandpop.island_pop
+package io.github.yfxu.popstack
 
 import io.flutter.embedding.android.FlutterActivity
 

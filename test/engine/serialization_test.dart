@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:island_pop/engine/engine.dart';
+import 'package:pop_stack/engine/engine.dart';
 import 'package:test/test.dart';
 
 const engine = GameEngine();

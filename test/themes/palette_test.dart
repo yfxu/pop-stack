@@ -1,6 +1,7 @@
+import 'package:flutter/widgets.dart' show Brightness;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:island_pop/ui/themes/game_theme.dart';
-import 'package:island_pop/ui/themes/palette_check.dart';
+import 'package:pop_stack/ui/themes/game_theme.dart';
+import 'package:pop_stack/ui/themes/palette_check.dart';
 
 /// Every theme must keep its tiles distinguishable, for normal vision and
 /// simulated protanopia, deuteranopia and tritanopia. Distances are OKLab
@@ -18,11 +19,35 @@ void main() {
     expect(GameTheme.byId(null), same(GameTheme.lime));
   });
 
+  test('four themes each of light, mid and dark', () {
+    for (final tone in ThemeTone.values) {
+      expect(
+        GameTheme.all.where((t) => t.tone == tone),
+        hasLength(4),
+        reason: tone.name,
+      );
+    }
+  });
+
   for (final t in GameTheme.all) {
     group(t.name, () {
       final hc = t == GameTheme.highContrast;
       final tiles = t.tileColors;
       final start = tiles.sublist(0, 4);
+
+      test('background lightness matches its tone', () {
+        final l = oklab(t.background)[0] * 100;
+        switch (t.tone) {
+          case ThemeTone.light:
+            expect(l, greaterThanOrEqualTo(82));
+          case ThemeTone.mid:
+            expect(l, inInclusiveRange(55, 81));
+          case ThemeTone.dark:
+            expect(l, lessThanOrEqualTo(35));
+        }
+        final dark = t.brightness == Brightness.dark;
+        expect(dark, t.tone == ThemeTone.dark, reason: 'status bar icons');
+      });
 
       test('has 7 opaque tile colours', () {
         expect(tiles, hasLength(7));

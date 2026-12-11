@@ -2,15 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:island_pop/app/game_controller.dart';
-import 'package:island_pop/app/persistence/game_storage.dart';
-import 'package:island_pop/app/persistence/json_file.dart';
-import 'package:island_pop/app/persistence/stats.dart';
-import 'package:island_pop/engine/engine.dart';
+import 'package:pop_stack/app/game_controller.dart';
+import 'package:pop_stack/app/persistence/game_storage.dart';
+import 'package:pop_stack/app/persistence/json_file.dart';
+import 'package:pop_stack/app/persistence/stats.dart';
+import 'package:pop_stack/engine/engine.dart';
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('island_pop_test'));
+  setUp(() => dir = Directory.systemTemp.createTempSync('pop_stack_test'));
   tearDown(() => dir.deleteSync(recursive: true));
 
   group('VersionedJsonFile', () {

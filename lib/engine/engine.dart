@@ -1,4 +1,4 @@
-/// Island Pop game engine: pure Dart, no Flutter imports, fully
+/// Pop Stack game engine: pure Dart, no Flutter imports, fully
 /// deterministic for a given seed.
 library;
 

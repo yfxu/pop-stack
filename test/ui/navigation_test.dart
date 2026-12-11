@@ -1,14 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:island_pop/app/game_controller.dart';
-import 'package:island_pop/app/persistence/settings.dart';
-import 'package:island_pop/app/persistence/stats.dart';
-import 'package:island_pop/engine/engine.dart';
-import 'package:island_pop/main.dart';
-import 'package:island_pop/ui/screens/game_screen.dart';
-import 'package:island_pop/ui/board/board_view.dart';
-import 'package:island_pop/ui/screens/home_screen.dart';
-import 'package:island_pop/ui/themes/game_theme.dart';
+import 'package:pop_stack/app/game_controller.dart';
+import 'package:pop_stack/app/persistence/settings.dart';
+import 'package:pop_stack/app/persistence/stats.dart';
+import 'package:pop_stack/engine/engine.dart';
+import 'package:pop_stack/main.dart';
+import 'package:pop_stack/ui/screens/game_screen.dart';
+import 'package:pop_stack/ui/board/board_view.dart';
+import 'package:pop_stack/ui/screens/home_screen.dart';
+import 'package:pop_stack/ui/themes/game_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,7 +22,7 @@ Future<(GameController, Settings)> pumpApp(
   SharedPreferences.setMockInitialValues({});
   final settings = await Settings.load();
   final c = controller ?? GameController(seed: 7);
-  await tester.pumpWidget(IslandPopApp(controller: c, settings: settings));
+  await tester.pumpWidget(PopStackApp(controller: c, settings: settings));
   return (c, settings);
 }
 
@@ -141,6 +141,12 @@ void main() {
     expect(homeBackground(), GameTheme.lime.background);
 
     await tester.tap(find.text('Themes'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('theme-midnight')),
+      300,
+    );
+    await tester.ensureVisible(find.byKey(const Key('theme-midnight')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('theme-midnight')));
     await tester.pumpAndSettle();

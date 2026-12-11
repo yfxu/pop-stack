@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:island_pop/app/debug_tools.dart';
-import 'package:island_pop/app/game_controller.dart';
-import 'package:island_pop/app/game_feedback.dart';
-import 'package:island_pop/engine/engine.dart';
-import 'package:island_pop/ui/screens/game_screen.dart';
-import 'package:island_pop/ui/board/board_geometry.dart';
-import 'package:island_pop/ui/board/board_view.dart';
+import 'package:pop_stack/app/debug_tools.dart';
+import 'package:pop_stack/app/game_controller.dart';
+import 'package:pop_stack/app/game_feedback.dart';
+import 'package:pop_stack/engine/engine.dart';
+import 'package:pop_stack/ui/screens/game_screen.dart';
+import 'package:pop_stack/ui/board/board_geometry.dart';
+import 'package:pop_stack/ui/board/board_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 const phone = Size(390, 844);

@@ -27,7 +27,7 @@ Future<void> main() async {
   final (stats, saved) = await (storage.loadStats(), storage.loadGame()).wait;
 
   runApp(
-    IslandPopApp(
+    PopStackApp(
       controller: GameController(stats: stats, resume: saved, storage: storage),
       settings: settings,
       feedback: DeviceFeedback(sounds, settings),
@@ -35,8 +35,8 @@ Future<void> main() async {
   );
 }
 
-class IslandPopApp extends StatefulWidget {
-  const IslandPopApp({
+class PopStackApp extends StatefulWidget {
+  const PopStackApp({
     super.key,
     required this.controller,
     required this.settings,
@@ -48,10 +48,10 @@ class IslandPopApp extends StatefulWidget {
   final GameFeedback feedback;
 
   @override
-  State<IslandPopApp> createState() => _IslandPopAppState();
+  State<PopStackApp> createState() => _PopStackAppState();
 }
 
-class _IslandPopAppState extends State<IslandPopApp> {
+class _PopStackAppState extends State<PopStackApp> {
   /// Saves the game the moment the app leaves the screen, so a phone call
   /// or the system killing the app never loses a run.
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(
@@ -74,7 +74,7 @@ class _IslandPopAppState extends State<IslandPopApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Island Pop',
+      title: 'Pop Stack',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(brightness: Brightness.dark),
       home: HomeScreen(

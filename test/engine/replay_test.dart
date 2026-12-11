@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:island_pop/engine/engine.dart';
+import 'package:pop_stack/engine/engine.dart';
 import 'package:test/test.dart';
 
 /// Stored replays must keep producing the same game. If a rule change is

@@ -3,7 +3,7 @@
 // how long they survive. Use it to tune GameConfig before playtesting.
 //
 //   dart run tool/simulate.dart [games]
-import 'package:island_pop/engine/engine.dart';
+import 'package:pop_stack/engine/engine.dart';
 
 typedef Strategy = Cell Function(GameState s, Rng rng);
 

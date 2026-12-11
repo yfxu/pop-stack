@@ -1,4 +1,4 @@
-import 'package:island_pop/engine/engine.dart';
+import 'package:pop_stack/engine/engine.dart';
 import 'package:test/test.dart';
 
 /// Plays thousands of random seeded games, checking invariants every turn.

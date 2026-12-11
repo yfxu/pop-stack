@@ -1,17 +1,19 @@
-# island_pop
+# Pop Stack
 
-A new Flutter project.
+A small puzzle game for phones. Tap a tile to pop every connected tile of
+the same colour. After each tap a new row rises from the bottom. Keep the
+stack below the line for as long as you can. There is no timer: you play
+turn by turn.
 
-## Getting Started
+Built with Flutter. The game engine (`lib/engine/`) is pure Dart.
 
-This project is a starting point for a Flutter application.
+## Development
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter pub get
+flutter test                       # unit, widget and golden tests
+flutter test --update-goldens test/golden
+dart run tool/simulate.dart        # balance bots
+dart run tool/palette_report.dart  # theme colour checks
+flutter run
+```
