@@ -90,6 +90,35 @@ class SettingsScreen extends StatelessWidget {
                   onPressed: () => _confirmReset(context),
                 ),
               ),
+              const Spacer(),
+              Text(
+                'Pop Stack is in the public domain (CC0).',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: theme.textMuted, fontSize: 13),
+              ),
+              Center(
+                child: TextButton(
+                  key: const Key('licences'),
+                  onPressed: () => showLicensePage(
+                    context: context,
+                    applicationName: 'Pop Stack',
+                    applicationLegalese:
+                        'Pop Stack is dedicated to the public domain under '
+                        'CC0 1.0. The fonts and libraries below keep their '
+                        'own licences.',
+                  ),
+                  child: Text(
+                    'Open-source licences',
+                    style: TextStyle(
+                      color: theme.textMuted,
+                      fontSize: 13,
+                      decoration: TextDecoration.underline,
+                      decorationColor: theme.textMuted,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
             ],
           ),
         ),

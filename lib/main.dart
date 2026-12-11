@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -13,6 +15,12 @@ import 'ui/screens/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The font's licence must ship with the app (Settings → Licences).
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'JetBrains Mono',
+    ], await rootBundle.loadString('assets/fonts/JetBrainsMono-OFL.txt'));
+  });
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   final sounds = SoundEffects();

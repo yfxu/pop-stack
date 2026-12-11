@@ -175,6 +175,14 @@ void main() {
     expect(tester.widget<BoardView>(find.byType(BoardView)).symbols, isTrue);
   });
 
+  testWidgets('settings link to the open-source licences', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'licences');
+    expect(find.byType(LicensePage), findsOneWidget);
+  });
+
   test('settings persist', () async {
     SharedPreferences.setMockInitialValues({});
     final a = await Settings.load();

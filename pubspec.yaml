@@ -66,6 +66,7 @@ flutter:
 
   assets:
     - assets/sounds/
+    - assets/fonts/JetBrainsMono-OFL.txt
 
   fonts:
     # SIL Open Font License; see assets/fonts/JetBrainsMono-OFL.txt.
