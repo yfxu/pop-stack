@@ -1,0 +1,5 @@
+# Copy to android/key.properties (git-ignored) and fill in. Never commit it.
+storeFile=/home/YOU/keys/pop-stack-release.jks
+storePassword=
+keyAlias=popstack
+keyPassword=
