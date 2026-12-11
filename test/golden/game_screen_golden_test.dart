@@ -8,6 +8,7 @@ import 'package:island_pop/ui/screens/game_screen.dart';
 import 'package:island_pop/app/persistence/settings.dart';
 import 'package:island_pop/app/persistence/stats.dart';
 import 'package:island_pop/main.dart';
+import 'package:island_pop/ui/themes/game_theme.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Key;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,6 +35,35 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/game_$name.png'),
+      );
+    });
+  }
+
+  for (final theme in GameTheme.all) {
+    final symbols = theme == GameTheme.highContrast;
+    testWidgets('game in ${theme.name}${symbols ? ', with symbols' : ''}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844) * 3;
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final controller = GameController(seed: 7);
+      controller.debugReplaceState(
+        debugJumpToTurn(controller.state, const GameConfig(), 185),
+      );
+      controller.debugReplaceState(debugFillBoard(controller.state, 12));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GameScreen(
+            controller: controller,
+            theme: theme,
+            symbols: symbols,
+          ),
+        ),
+      );
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/theme_${theme.id}.png'),
       );
     });
   }
@@ -107,6 +137,16 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/settings.png'),
+      );
+    });
+
+    testWidgets('themes', (tester) async {
+      await pumpHome(tester, GameController(seed: 1));
+      await tester.tap(find.text('Themes'));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/themes.png'),
       );
     });
 

@@ -113,12 +113,17 @@ class _GameOverOverlayState extends State<GameOverOverlay> {
               const SizedBox(height: 16),
               DecoratedBox(
                 decoration: BoxDecoration(color: t.tileColors[1]),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   child: Text(
                     'NEW BEST!',
                     style: TextStyle(
-                      color: Color(0xFF17191D),
+                      color: t.tileColors[1].computeLuminance() > 0.35
+                          ? const Color(0xFF000000)
+                          : const Color(0xFFFFFFFF),
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1,
                     ),

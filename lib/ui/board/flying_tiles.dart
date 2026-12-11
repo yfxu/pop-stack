@@ -49,17 +49,38 @@ class FlyingTile {
   bool isDone(double nowMs) => nowMs >= endMs;
 
   /// Draws the tile at [nowMs]; before launch it sits in its cell.
-  void paint(Canvas canvas, double nowMs, double size, Paint paint) {
+  /// [decorate] draws extra detail (a tile symbol) in the tile's rect.
+  void paint(
+    Canvas canvas,
+    double nowMs,
+    double size,
+    Paint paint, {
+    void Function(Rect rect)? decorate,
+    Paint? shadow,
+    Offset shadowOffset = Offset.zero,
+  }) {
     final t = max(0.0, (nowMs - startMs) / 1000);
     final dx = vx * t * tile;
     final dy = (vy * t + 0.5 * gravity * t * t) * tile;
     canvas.save();
     canvas.translate(origin.dx + dx, origin.dy + dy);
-    if (t > 0) canvas.rotate(spin * t);
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset.zero, width: size, height: size),
-      paint,
+    final rect = Rect.fromCenter(
+      center: Offset.zero,
+      width: size,
+      height: size,
     );
+    if (shadow != null) {
+      // The light doesn't turn with the tile: offset in screen space, then
+      // rotate the shadow's square like the tile's.
+      canvas.save();
+      canvas.translate(shadowOffset.dx, shadowOffset.dy);
+      if (t > 0) canvas.rotate(spin * t);
+      canvas.drawRect(rect, shadow);
+      canvas.restore();
+    }
+    if (t > 0) canvas.rotate(spin * t);
+    canvas.drawRect(rect, paint);
+    decorate?.call(rect);
     canvas.restore();
   }
 }

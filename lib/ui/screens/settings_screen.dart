@@ -74,6 +74,13 @@ class SettingsScreen extends StatelessWidget {
                 value: settings.hapticsOn,
                 onChanged: (v) => settings.hapticsOn = v,
               ),
+              _toggle(
+                key: 'symbols',
+                title: 'Tile symbols',
+                subtitle: 'A shape on each colour, for colour-blind play',
+                value: settings.tileSymbols,
+                onChanged: (v) => settings.tileSymbols = v,
+              ),
               const SizedBox(height: 32),
               Center(
                 child: FlatButton(
@@ -93,6 +100,7 @@ class SettingsScreen extends StatelessWidget {
   Widget _toggle({
     required String key,
     required String title,
+    String? subtitle,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
@@ -107,6 +115,9 @@ class SettingsScreen extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
+      subtitle: subtitle == null
+          ? null
+          : Text(subtitle, style: TextStyle(color: theme.textMuted)),
       value: value,
       onChanged: onChanged,
       activeThumbColor: theme.background,

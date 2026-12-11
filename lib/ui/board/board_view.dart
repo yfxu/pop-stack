@@ -7,6 +7,8 @@ import '../../engine/engine.dart';
 import '../themes/game_theme.dart';
 import 'board_geometry.dart';
 import 'flying_tiles.dart';
+import 'tile_shadow.dart';
+import 'tile_symbols.dart';
 import 'turn_animation.dart';
 
 /// Plays a turn for a tapped cell; returns the new state and result, or
@@ -30,6 +32,7 @@ class BoardView extends StatefulWidget {
     required this.theme,
     required this.onTurn,
     this.feedback = const SilentFeedback(),
+    this.symbols = false,
   });
 
   final GameState state;
@@ -37,6 +40,9 @@ class BoardView extends StatefulWidget {
   final GameTheme theme;
   final TurnHandler onTurn;
   final GameFeedback feedback;
+
+  /// Draw a colour-blind symbol on each tile.
+  final bool symbols;
 
   @override
   State<BoardView> createState() => _BoardViewState();
@@ -173,6 +179,7 @@ class _BoardViewState extends State<BoardView>
             animation: anim,
             flying: _flying,
             frame: _frame,
+            symbols: widget.symbols,
           ),
         ),
       ),
@@ -188,6 +195,7 @@ class BoardPainter extends CustomPainter {
     required this.devicePixelRatio,
     this.animation,
     this.flying = const [],
+    this.symbols = false,
     ValueNotifier<double>? frame,
   }) : _frame = frame,
        super(repaint: frame);
@@ -198,6 +206,7 @@ class BoardPainter extends CustomPainter {
   final double devicePixelRatio;
   final TurnAnimation? animation;
   final List<FlyingTile> flying;
+  final bool symbols;
   final ValueNotifier<double>? _frame;
 
   static const previewAlpha = 0.4;
@@ -214,29 +223,62 @@ class BoardPainter extends CustomPainter {
     canvas.drawRect(g.gridRect, paint);
     canvas.drawRect(Rect.fromLTWH(0, g.previewTop, g.gridWidth, g.tile), paint);
 
+    final shadowOffset = TileShadow.offset(g.tile, devicePixelRatio);
+
     // Next preview row: fades in as the previous one rises into the board.
     if (state.upcomingRows.isNotEmpty) {
       final alpha = previewAlpha * (anim == null ? 1 : anim.riseProgress(now));
       final row = state.nextRow;
+      TileShadow.drawFlat(
+        canvas,
+        Offset.zero & size,
+        theme.tileShadow,
+        shadowOffset,
+        [for (var c = 0; c < row.length; c++) (g.previewRect(c), alpha)],
+      );
       for (var c = 0; c < row.length; c++) {
         paint.color = theme.tileColors[row[c]].withValues(alpha: alpha);
         canvas.drawRect(g.previewRect(c), paint);
+        _symbol(canvas, g.previewRect(c), row[c], opacity: alpha);
       }
     }
 
     // Tiles. An overflowing tile at game over pokes into the headroom band;
-    // anything above the canvas is clipped.
+    // anything above the canvas is clipped. Shadows may spill past the
+    // right and bottom edges.
     canvas.save();
-    canvas.clipRect(Offset.zero & size);
-    if (anim == null) {
+    canvas.clipRect(
+      Rect.fromLTRB(
+        -shadowOffset.dx,
+        0,
+        size.width + shadowOffset.dx,
+        size.height + shadowOffset.dy,
+      ),
+    );
+    final frames = anim?.tiles(now, g, previewAlpha).toList();
+    TileShadow.drawFlat(
+      canvas,
+      Offset.zero & size,
+      theme.tileShadow,
+      shadowOffset,
+      frames == null
+          ? [
+              for (final (cell, _) in state.board.tiles)
+                (g.cellRect(cell.col, cell.row), 1.0),
+            ]
+          : [for (final f in frames) (f.rect, f.alpha)],
+    );
+    if (frames == null) {
       for (final (cell, tile) in state.board.tiles) {
         paint.color = theme.tileColors[tile.colorIndex];
         canvas.drawRect(g.cellRect(cell.col, cell.row), paint);
+        _symbol(canvas, g.cellRect(cell.col, cell.row), tile.colorIndex);
       }
     } else {
-      for (final f in anim.tiles(now, g, previewAlpha)) {
+      for (final f in frames) {
         paint.color = theme.tileColors[f.colorIndex].withValues(alpha: f.alpha);
         canvas.drawRect(f.rect, paint);
+        _symbol(canvas, f.rect, f.colorIndex, opacity: f.alpha);
       }
     }
     canvas.restore();
@@ -246,11 +288,33 @@ class BoardPainter extends CustomPainter {
     // Popped tiles tumble over everything, unclipped, until off screen.
     if (flying.isNotEmpty) {
       paint.isAntiAlias = true; // rotated edges
+      final shadow = Paint()
+        ..isAntiAlias = true
+        ..color = theme.tileShadow;
       for (final f in flying) {
         paint.color = theme.tileColors[f.colorIndex];
-        f.paint(canvas, now, g.tile, paint);
+        f.paint(
+          canvas,
+          now,
+          g.tile,
+          paint,
+          decorate: symbols ? (r) => _symbol(canvas, r, f.colorIndex) : null,
+          shadow: shadow,
+          shadowOffset: shadowOffset,
+        );
       }
     }
+  }
+
+  void _symbol(Canvas canvas, Rect rect, int color, {double opacity = 1}) {
+    if (!symbols) return;
+    TileSymbols.draw(
+      canvas,
+      rect,
+      color,
+      theme.tileColors[color],
+      opacity: opacity,
+    );
   }
 
   void _drawDangerLine(Canvas canvas, BoardGeometry g) {
@@ -271,5 +335,6 @@ class BoardPainter extends CustomPainter {
       !identical(old.animation, animation) ||
       old.theme != theme ||
       old.geometry.tile != geometry.tile ||
-      old.devicePixelRatio != devicePixelRatio;
+      old.devicePixelRatio != devicePixelRatio ||
+      old.symbols != symbols;
 }

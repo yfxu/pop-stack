@@ -6,7 +6,9 @@ import 'package:island_pop/app/persistence/stats.dart';
 import 'package:island_pop/engine/engine.dart';
 import 'package:island_pop/main.dart';
 import 'package:island_pop/ui/screens/game_screen.dart';
+import 'package:island_pop/ui/board/board_view.dart';
 import 'package:island_pop/ui/screens/home_screen.dart';
+import 'package:island_pop/ui/themes/game_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -128,6 +130,43 @@ void main() {
     await tapKey(tester, 'resetStats');
     await tapKey(tester, 'confirmReset');
     expect(c.stats.gamesPlayed, 0);
+  });
+
+  testWidgets('choosing a theme recolours the app and the game', (
+    tester,
+  ) async {
+    final (_, settings) = await pumpApp(tester);
+    Color homeBackground() =>
+        tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor!;
+    expect(homeBackground(), GameTheme.lime.background);
+
+    await tester.tap(find.text('Themes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('theme-midnight')));
+    await tester.pumpAndSettle();
+    expect(settings.themeId, 'midnight');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(homeBackground(), GameTheme.midnight.background);
+
+    await tapKey(tester, 'play');
+    final game = tester.widget<GameScreen>(find.byType(GameScreen));
+    expect(game.theme, same(GameTheme.midnight));
+  });
+
+  testWidgets('tile symbols setting reaches the board', (tester) async {
+    final (_, settings) = await pumpApp(tester);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('symbols')));
+    await tester.pump();
+    expect(settings.tileSymbols, isTrue);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'play');
+    expect(tester.widget<BoardView>(find.byType(BoardView)).symbols, isTrue);
   });
 
   test('settings persist', () async {

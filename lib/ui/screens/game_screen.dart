@@ -19,13 +19,17 @@ class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
     required this.controller,
-    this.theme = GameTheme.plain,
+    this.theme = GameTheme.lime,
     this.feedback = const SilentFeedback(),
+    this.symbols = false,
   });
 
   final GameController controller;
   final GameTheme theme;
   final GameFeedback feedback;
+
+  /// Draw colour-blind symbols on tiles.
+  final bool symbols;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -107,6 +111,7 @@ class _GameScreenState extends State<GameScreen> {
                                 theme: theme,
                                 onTurn: controller.tap,
                                 feedback: feedback,
+                                symbols: widget.symbols,
                               ),
                               const SizedBox(width: _panelGap),
                               SizedBox(

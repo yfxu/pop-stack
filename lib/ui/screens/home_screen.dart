@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/game_feedback.dart';
 import '../../app/persistence/settings.dart';
+import '../board/tile_shadow.dart';
 import '../themes/game_theme.dart';
 import '../widgets/flat_button.dart';
 import 'game_screen.dart';
 import 'settings_screen.dart';
 import 'stats_screen.dart';
+import 'themes_screen.dart';
 
 /// Title screen: logo, Play or Resume, best score, and links to the other
 /// screens.
@@ -18,25 +20,40 @@ class HomeScreen extends StatelessWidget {
     required this.controller,
     required this.settings,
     this.feedback = const SilentFeedback(),
-    this.theme = GameTheme.plain,
   });
 
   final GameController controller;
   final Settings settings;
   final GameFeedback feedback;
-  final GameTheme theme;
 
-  void _openGame(BuildContext context, {bool fresh = false}) {
+  void _openGame(BuildContext context, GameTheme theme, {bool fresh = false}) {
     if (fresh || controller.state.isOver) controller.newGame();
     Navigator.of(context).push(
       fadeRoute(
-        GameScreen(controller: controller, theme: theme, feedback: feedback),
+        GameScreen(
+          controller: controller,
+          theme: theme,
+          feedback: feedback,
+          symbols: settings.tileSymbols,
+        ),
       ),
     );
   }
 
+  void _open(BuildContext context, Widget screen) =>
+      Navigator.of(context).push(fadeRoute(screen));
+
   @override
   Widget build(BuildContext context) {
+    // The chosen theme applies to every screen opened from here.
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) =>
+          _build(context, GameTheme.byId(settings.themeId)),
+    );
+  }
+
+  Widget _build(BuildContext context, GameTheme theme) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: theme.brightness == Brightness.dark
           ? SystemUiOverlayStyle.light
@@ -81,7 +98,7 @@ class HomeScreen extends StatelessWidget {
                     label: resume ? 'RESUME' : 'PLAY',
                     primary: true,
                     theme: theme,
-                    onPressed: () => _openGame(context),
+                    onPressed: () => _openGame(context, theme),
                   ),
                   if (resume) ...[
                     const SizedBox(height: 4),
@@ -94,7 +111,7 @@ class HomeScreen extends StatelessWidget {
                       key: const Key('newGame'),
                       label: 'NEW GAME',
                       theme: theme,
-                      onPressed: () => _openGame(context, fresh: true),
+                      onPressed: () => _openGame(context, theme, fresh: true),
                     ),
                   ],
                   const Spacer(flex: 3),
@@ -105,24 +122,30 @@ class HomeScreen extends StatelessWidget {
                         icon: Icons.bar_chart,
                         label: 'Stats',
                         theme: theme,
-                        onTap: () => Navigator.of(context).push(
-                          fadeRoute(
-                            StatsScreen(controller: controller, theme: theme),
-                          ),
+                        onTap: () => _open(
+                          context,
+                          StatsScreen(controller: controller, theme: theme),
                         ),
+                      ),
+                      const SizedBox(width: 24),
+                      _NavButton(
+                        icon: Icons.palette_outlined,
+                        label: 'Themes',
+                        theme: theme,
+                        onTap: () =>
+                            _open(context, ThemesScreen(settings: settings)),
                       ),
                       const SizedBox(width: 24),
                       _NavButton(
                         icon: Icons.tune,
                         label: 'Settings',
                         theme: theme,
-                        onTap: () => Navigator.of(context).push(
-                          fadeRoute(
-                            SettingsScreen(
-                              controller: controller,
-                              settings: settings,
-                              theme: theme,
-                            ),
+                        onTap: () => _open(
+                          context,
+                          SettingsScreen(
+                            controller: controller,
+                            settings: settings,
+                            theme: theme,
                           ),
                         ),
                       ),
@@ -184,6 +207,18 @@ class _LogoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..isAntiAlias = false;
+    TileShadow.drawFlat(
+      canvas,
+      Offset.zero & size,
+      theme.tileShadow,
+      TileShadow.offset(tile),
+      [
+        for (var r = 0; r < _Logo._pattern.length; r++)
+          for (var c = 0; c < _Logo._pattern[r].length; c++)
+            if (_Logo._pattern[r][c] != '.')
+              (Rect.fromLTWH(c * tile, r * tile, tile, tile), 1.0),
+      ],
+    );
     for (var r = 0; r < _Logo._pattern.length; r++) {
       final row = _Logo._pattern[r];
       for (var c = 0; c < row.length; c++) {
