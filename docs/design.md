@@ -1,10 +1,10 @@
-# Island Pop — Game Planning Doc
+# Pop Stack — Game Planning Doc
 
 Dec 9, 2026 · @Yifei
 
 ## Overview
 
-Island Pop (working title) is a cross-platform iOS and Android remake of a minimalist 2016-era survival puzzle: tap a tile to pop its same-colour island, and a new row rises from the bottom after every tap. The goal is to survive as many turns as possible before the stack crosses the top of a 4 × 20 grid.
+Pop Stack (working title: Island Pop) is a cross-platform iOS and Android remake of a minimalist 2016-era survival puzzle: tap a tile to pop its same-colour island, and a new row rises from the bottom after every tap. The goal is to survive as many turns as possible before the stack crosses the top of a 4 × 20 grid.
 
 **Goals for v1**
 
@@ -322,4 +322,4 @@ Build in five milestones. Each one ends with something playable or testable. The
 - [ ] Should colours unlock by turn (assumed) or by score?
 - [ ] Should the preview show 1 row, or 2–3 rows as a setting?
 - [ ] Free with no ads, paid, or free with a later "remove ads" option?
-- [ ] What is the final name? "Island Pop" is a working title, and store search should be checked first.
+- [x] What is the final name? **Pop Stack** (was the working title "Island Pop").
