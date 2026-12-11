@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-/// How light a theme's background is. The picker groups themes by tone,
-/// and there are four of each (checked by test/themes/palette_test.dart).
+/// How light a theme's background is. The picker lists themes light to
+/// dark, and there are four of each (checked by test/themes/palette_test.dart).
 enum ThemeTone { light, mid, dark }
 
 /// A complete look for every screen. Tiles store a colour index, so

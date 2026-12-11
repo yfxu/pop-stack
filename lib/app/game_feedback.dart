@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
 
 import '../engine/engine.dart';
+import 'audio/pop_sounds.dart';
 import 'audio/sound_effects.dart';
 import 'persistence/settings.dart';
 
@@ -18,6 +20,9 @@ abstract class GameFeedback {
   void colourUnlocked();
 
   void gameOver();
+
+  /// Plays a short sample of pop sound [id] (the sound picker).
+  void previewPop(String id);
 }
 
 /// For tests and anywhere feedback is unwanted.
@@ -31,6 +36,8 @@ class SilentFeedback implements GameFeedback {
   void colourUnlocked() {}
   @override
   void gameOver() {}
+  @override
+  void previewPop(String id) {}
 }
 
 class DeviceFeedback implements GameFeedback {
@@ -67,6 +74,7 @@ class DeviceFeedback implements GameFeedback {
     // Many tiles on one step: a touch louder, never clipping.
     final onStep = result.popped.where((p) => p.step == step).length;
     sounds.pop(
+      PopSound.byId(settings.popSound).id,
       speed: 1 + sizeLift + waveLift + detune,
       volume: min(1.0, 0.6 + 0.1 * onStep),
     );
@@ -81,5 +89,16 @@ class DeviceFeedback implements GameFeedback {
   void gameOver() {
     if (soundOn) sounds.thud();
     if (hapticsOn) HapticFeedback.vibrate();
+  }
+
+  /// Three rising pops, like a small island's wave, so the sound is heard
+  /// as it plays in a game. Plays even with sound off: the player asked.
+  @override
+  void previewPop(String id) {
+    for (var i = 0; i < 3; i++) {
+      Timer(Duration(milliseconds: 90 * i), () {
+        sounds.pop(id, speed: 1 + 0.07 * i, volume: 0.8);
+      });
+    }
   }
 }

@@ -38,6 +38,8 @@ class RecordingFeedback implements GameFeedback {
   void colourUnlocked() => calls.add('unlock');
   @override
   void gameOver() => calls.add('gameOver');
+  @override
+  void previewPop(String id) => calls.add('preview:$id');
 }
 
 /// Lets every animation (turn, score tick, particles) finish.

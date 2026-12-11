@@ -13,7 +13,8 @@ class Settings extends ChangeNotifier {
   static const _theme = 'themeId',
       _sound = 'soundOn',
       _haptics = 'hapticsOn',
-      _symbols = 'tileSymbols';
+      _symbols = 'tileSymbols',
+      _popSound = 'popSound';
 
   String? get themeId => _prefs.getString(_theme);
   set themeId(String? id) => _set(
@@ -29,6 +30,13 @@ class Settings extends ChangeNotifier {
   /// Draw a small symbol on each tile colour (colour-blind aid).
   bool get tileSymbols => _prefs.getBool(_symbols) ?? false;
   set tileSymbols(bool v) => _set(() => _prefs.setBool(_symbols, v));
+
+  /// Id of the chosen pop sound (see PopSound); null means Classic.
+  String? get popSound => _prefs.getString(_popSound);
+  set popSound(String? id) => _set(
+    () =>
+        id == null ? _prefs.remove(_popSound) : _prefs.setString(_popSound, id),
+  );
 
   void _set(Future<bool> Function() write) {
     write(); // the in-memory cache updates immediately

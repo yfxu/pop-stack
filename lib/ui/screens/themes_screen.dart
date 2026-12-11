@@ -31,47 +31,25 @@ class ThemesScreen extends StatelessWidget {
                 children: [
                   ScreenHeader(title: 'THEMES', theme: current),
                   Expanded(
-                    child: CustomScrollView(
-                      slivers: [
-                        for (final tone in ThemeTone.values) ...[
-                          SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
-                            sliver: SliverToBoxAdapter(
-                              child: Text(
-                                tone.name.toUpperCase(),
-                                style: TextStyle(
-                                  fontFamily: 'JetBrainsMono',
-                                  color: current.textMuted,
-                                  fontSize: 13,
-                                  letterSpacing: 1.5,
-                                ),
-                              ),
-                            ),
+                    child: GridView.count(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 16,
+                      crossAxisSpacing: 16,
+                      childAspectRatio: 0.62,
+                      children: [
+                        // Ordered light to dark.
+                        for (final t in GameTheme.all)
+                          _ThemeCard(
+                            theme: t,
+                            selected: t.id == current.id,
+                            outline: current.text,
+                            symbols: settings.tileSymbols,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              settings.themeId = t.id;
+                            },
                           ),
-                          SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                            sliver: SliverGrid.count(
-                              crossAxisCount: 2,
-                              mainAxisSpacing: 16,
-                              crossAxisSpacing: 16,
-                              childAspectRatio: 0.62,
-                              children: [
-                                for (final t in GameTheme.all)
-                                  if (t.tone == tone)
-                                    _ThemeCard(
-                                      theme: t,
-                                      selected: t.id == current.id,
-                                      outline: current.text,
-                                      symbols: settings.tileSymbols,
-                                      onTap: () {
-                                        HapticFeedback.selectionClick();
-                                        settings.themeId = t.id;
-                                      },
-                                    ),
-                              ],
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),

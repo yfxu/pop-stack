@@ -146,6 +146,7 @@ class HomeScreen extends StatelessWidget {
                             controller: controller,
                             settings: settings,
                             theme: theme,
+                            feedback: feedback,
                           ),
                         ),
                       ),

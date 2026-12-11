@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pop_stack/app/audio/pop_sounds.dart';
 import 'package:pop_stack/app/game_controller.dart';
 import 'package:pop_stack/app/persistence/settings.dart';
 import 'package:pop_stack/app/persistence/stats.dart';
@@ -11,6 +12,8 @@ import 'package:pop_stack/ui/screens/home_screen.dart';
 import 'package:pop_stack/ui/themes/game_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'game_screen_test.dart' show RecordingFeedback;
 
 Future<(GameController, Settings)> pumpApp(
   WidgetTester tester, {
@@ -173,6 +176,32 @@ void main() {
     await tester.pumpAndSettle();
     await tapKey(tester, 'play');
     expect(tester.widget<BoardView>(find.byType(BoardView)).symbols, isTrue);
+  });
+
+  testWidgets('choosing a pop sound selects, saves and previews it', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(375, 667) * 3; // smallest phone
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final settings = await Settings.load();
+    final feedback = RecordingFeedback();
+    await tester.pumpWidget(
+      PopStackApp(
+        controller: GameController(seed: 1),
+        settings: settings,
+        feedback: feedback,
+      ),
+    );
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(PopSound.byId(settings.popSound), same(PopSound.classic));
+
+    await tapKey(tester, 'pop-glass');
+    expect(settings.popSound, 'glass');
+    expect(feedback.calls, ['preview:glass']);
+    expect((await Settings.load()).popSound, 'glass');
   });
 
   testWidgets('settings link to the open-source licences', (tester) async {
